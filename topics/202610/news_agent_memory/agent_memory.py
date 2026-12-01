@@ -1,4 +1,11 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# dependencies = [
+#   "\"databricks-agentbricks>=0.6.0\"",
+# ]
+# ///
 # MAGIC %pip install "databricks-agentbricks>=0.6.0"
 
 # COMMAND ----------
@@ -44,4 +51,11 @@ results = store.search(
 
 display(spark.createDataFrame(
     [(r.memory.content,) for r in results], ["recalled_memory"]
+))
+
+# COMMAND ----------
+
+saved = store.list(actor_id="user-123", path="/preferences/food.md")
+display(spark.createDataFrame(
+    [(m.content,) for m in saved], ["saved_memory"]
 ))

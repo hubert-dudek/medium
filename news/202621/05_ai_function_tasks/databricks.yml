@@ -5,6 +5,7 @@ bundle:
 variables:
   catalog:
     description: Catalog containing the support tickets.
+    default: main
   schema:
     default: news_202621_ai_functions
 
@@ -29,3 +30,10 @@ resources:
                 labels:
                   - name: billing
                   - name: technical
+
+targets:
+  default:
+    mode: production
+    default: true
+  dev:
+    mode: development

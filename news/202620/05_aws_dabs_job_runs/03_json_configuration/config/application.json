@@ -2,7 +2,7 @@
   {
     "new key": "value",
     "config_key": "retention_days",
-    "config_value": "30",
+    "config_value": "60",
     "description": "Days of application data to retain"
   },
   {

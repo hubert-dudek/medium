@@ -2,7 +2,7 @@ resources:
   jobs:
     merge_configuration_job:
       name: news_202620_dabs_03_json_configuration
-      performance_target: STANDARD
+      performance_target: PERFORMANCE_OPTIMIZED
       timeout_seconds: 600
       max_concurrent_runs: 1
       environments:

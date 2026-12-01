@@ -6,6 +6,7 @@ bundle:
 variables:
   catalog:
     description: Catalog containing the transactions table.
+    default: workspace
   schema:
     default: news_202621_materialization
 

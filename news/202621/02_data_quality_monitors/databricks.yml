@@ -4,8 +4,10 @@ bundle:
   engine: direct
 
 variables:
-  table_id: {}
-  output_schema_id: {}
+  table_id:
+    default: 545e464a-c3f9-4b67-8cc6-7e7a41243957
+  output_schema_id:
+    default: 2f0f8f63-8bc4-4188-8f4f-41d786ab41b0
 
 resources:
   data_quality_monitors:

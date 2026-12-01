@@ -3,6 +3,7 @@ bundle:
 
 variables:
   api_key:
+    default: xxx-xxx-xxx-xxx
     sensitive: true
 
 resources:

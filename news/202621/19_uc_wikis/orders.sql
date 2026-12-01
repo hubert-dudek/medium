@@ -14,3 +14,7 @@ AS orders(order_id, status, gross_amount);
 -- COMMAND ----------
 
 SELECT * FROM IDENTIFIER(:catalog || '.news_202621.wiki_orders') ORDER BY order_id;
+
+-- COMMAND ----------
+
+DESCRIBE EXTENDED  IDENTIFIER(:catalog || '.news_202621.wiki_orders')

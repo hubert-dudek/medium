@@ -25,3 +25,15 @@ resources:
       lifecycle:
         depends_on:
           - resource: jobs.source.permissions
+    go:
+      name: news_202621_access_go
+      tasks:
+        - task_key: ready
+          condition_task:
+            left: '1'
+            op: EQUAL_TO
+            right: '1'
+      lifecycle:
+        depends_on:
+          - resource: jobs.source
+          - resource: jobs.consumer

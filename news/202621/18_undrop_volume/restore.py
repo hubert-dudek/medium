@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 from uuid import UUID, uuid4
 
 dbutils.widgets.text("catalog", spark.catalog.currentCatalog())
