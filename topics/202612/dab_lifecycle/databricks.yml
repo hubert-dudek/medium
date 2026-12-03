@@ -11,6 +11,7 @@ sync:
     - service_principal_lookup/**
     - sql_created_schema/**
     - warehouse_lookup/**
+    - value_change/**
 
 variables:
   catalog_name:

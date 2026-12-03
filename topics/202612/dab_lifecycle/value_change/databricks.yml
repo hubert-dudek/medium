@@ -1,0 +1,7 @@
+include:
+  - ../databricks.yml
+  - targets.yml
+
+sync:
+  paths:
+    - ..

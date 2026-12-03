@@ -1,0 +1,21 @@
+targets:
+  working:
+    default: false
+  value_change:
+    default: true
+    bundle:
+      databricks_cli_version: '>= 1.30.0'
+    resources:
+      job_runs:
+        smoke_report:
+          job_id: ${resources.jobs.job_c.id}
+          job_parameters:
+            target_schema: ${var.smoke_schema}
+          lifecycle:
+            triggers:
+              - on_value_change: ${var.release_label}
+      jobs:
+        job_d:
+          lifecycle:
+            depends_on:
+              - resource: job_runs.smoke_report
