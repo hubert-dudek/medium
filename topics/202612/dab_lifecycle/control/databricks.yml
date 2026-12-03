@@ -1,0 +1,26 @@
+bundle:
+  name: dab_lifecycle_inferred
+  databricks_cli_version: '>= 1.23.0'
+  engine: direct
+
+variables:
+  catalog_name:
+    default: main
+  schema_name:
+    default: dab_lifecycle_control_${workspace.current_user.short_name}
+
+resources:
+  schemas:
+    events:
+      catalog_name: ${var.catalog_name}
+      name: ${var.schema_name}
+  volumes:
+    landing:
+      catalog_name: ${var.catalog_name}
+      schema_name: ${var.schema_name}
+      name: landing
+      volume_type: MANAGED
+
+targets:
+  dev:
+    default: true

@@ -1,0 +1,20 @@
+bundle:
+  name: dab_lifecycle_protection
+  engine: direct
+
+resources:
+  jobs:
+    guarded_job:
+      name: ${bundle.name}_${bundle.target}_guarded_job
+      lifecycle:
+        prevent_destroy: true
+      tasks:
+        - task_key: check
+          condition_task:
+            left: '1'
+            op: EQUAL_TO
+            right: '1'
+
+targets:
+  dev:
+    default: true
