@@ -8,6 +8,7 @@ sync:
     - control/**
     - lakebase/**
     - protection/**
+    - service_principal_lookup/**
     - sql_created_schema/**
     - warehouse_lookup/**
 

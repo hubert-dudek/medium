@@ -1,0 +1,25 @@
+bundle:
+  name: dab_external_job_identity
+  engine: direct
+
+variables:
+  principal_display_name:
+    description: Display name of the existing workspace service principal
+  runner_application_id:
+    lookup:
+      service_principal: ${var.principal_display_name}
+
+resources:
+  jobs:
+    identity_report:
+      name: ${bundle.name}_${workspace.current_user.short_name}_${bundle.target}
+      run_as:
+        service_principal_name: ${var.runner_application_id}
+      tasks:
+        - task_key: show_identity
+          notebook_task:
+            notebook_path: ./show_identity.sql
+
+targets:
+  dev:
+    default: true
