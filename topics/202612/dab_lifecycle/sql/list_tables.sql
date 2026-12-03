@@ -1,0 +1,1 @@
+SHOW TABLES IN IDENTIFIER(:target_schema);

@@ -1,52 +1,120 @@
 bundle:
-  name: dab_lifecycle_order
-  databricks_cli_version: '>= 1.23.0'
+  name: dab_job_dependencies
   engine: direct
+  databricks_cli_version: '>= 1.23.0'
 
 sync:
   exclude:
     - control/**
     - lakebase/**
     - protection/**
+    - sql_created_schema/**
     - warehouse_lookup/**
 
 variables:
   catalog_name:
     default: main
-  schema_name:
-    default: dab_lifecycle_${workspace.current_user.short_name}_${bundle.target}
-  warehouse_id:
-    description: ID of the SQL warehouse for the schema bootstrap notebook
+  prefix:
+    default: dab_graph_${workspace.current_user.short_name}_${bundle.target}
+  job_c_lookup_id:
+    default: ''
+  smoke_schema:
+    default: ${var.catalog_name}.${var.prefix}
+  release_label:
+    default: baseline
 
 resources:
+  schemas:
+    analytics:
+      catalog_name: ${var.catalog_name}
+      name: ${var.prefix}
+  sql_warehouses:
+    reporting:
+      name: ${var.prefix}_warehouse
+      cluster_size: 2X-Small
+      warehouse_type: PRO
+      enable_serverless_compute: true
+      min_num_clusters: 1
+      max_num_clusters: 1
+      auto_stop_mins: 1
+      lifecycle:
+        started: false
+        depends_on:
+          - resource: schemas.analytics
   jobs:
-    bootstrap:
-      name: ${bundle.name}_${bundle.target}_bootstrap
+    job_a:
+      name: ${var.prefix}_a
       parameters:
         - name: target_schema
-          default: ${var.catalog_name}.${var.schema_name}
+          default: ${var.catalog_name}.${var.prefix}
       tasks:
-        - task_key: create_schema
-          notebook_task:
-            notebook_path: ./prepare_schema.sql
-            warehouse_id: ${var.warehouse_id}
-  job_runs:
-    prepare_schema:
-      job_id: ${resources.jobs.bootstrap.id}
-  volumes:
-    landing:
-      catalog_name: ${var.catalog_name}
-      schema_name: ${var.schema_name}
-      name: landing
-      volume_type: MANAGED
+        - task_key: inspect_schema
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.reporting.id}
+            file:
+              path: ./sql/schema_report.sql
+        - task_key: list_tables
+          depends_on:
+            - task_key: inspect_schema
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.reporting.id}
+            file:
+              path: ./sql/list_tables.sql
+    job_b:
+      name: ${var.prefix}_b
+      tasks:
+        - task_key: execution_context
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.reporting.id}
+            file:
+              path: ./sql/execution_context.sql
+    job_c:
+      name: ${var.prefix}_c
+      parameters:
+        - name: target_schema
+          default: ${var.catalog_name}.${var.prefix}
+      tasks:
+        - task_key: schema_report
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.reporting.id}
+            file:
+              path: ./sql/schema_report.sql
+    job_d:
+      name: ${var.prefix}_d
+      tags:
+        release: ${var.release_label}
+      tasks:
+        - task_key: call_job_c
+          run_job_task:
+            job_id: ${resources.jobs.job_c.id}
 
 targets:
-  unordered: {}
-  ordered:
+  working:
     default: true
+  broken_lookup:
+    variables:
+      job_c_lookup_id:
+        lookup:
+          job: ${var.prefix}_c
     resources:
-      volumes:
-        landing:
+      jobs:
+        job_d:
+          tasks:
+            - task_key: call_job_c
+              run_job_task:
+                job_id: ${var.job_c_lookup_id}
+  smoke:
+    resources:
+      job_runs:
+        smoke_report:
+          job_id: ${resources.jobs.job_c.id}
+          job_parameters:
+            target_schema: ${var.smoke_schema}
+          lifecycle:
+            triggers:
+              - on_bundle_deploy: true
+      jobs:
+        job_d:
           lifecycle:
             depends_on:
-              - resource: job_runs.prepare_schema
+              - resource: job_runs.smoke_report

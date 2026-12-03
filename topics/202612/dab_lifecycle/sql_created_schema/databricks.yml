@@ -1,0 +1,45 @@
+bundle:
+  name: dab_lifecycle_order
+  databricks_cli_version: '>= 1.23.0'
+  engine: direct
+
+variables:
+  catalog_name:
+    default: main
+  schema_name:
+    default: dab_lifecycle_${workspace.current_user.short_name}_${bundle.target}
+  warehouse_id:
+    description: ID of the SQL warehouse for the schema bootstrap notebook
+
+resources:
+  jobs:
+    bootstrap:
+      name: ${bundle.name}_${bundle.target}_bootstrap
+      parameters:
+        - name: target_schema
+          default: ${var.catalog_name}.${var.schema_name}
+      tasks:
+        - task_key: create_schema
+          notebook_task:
+            notebook_path: ./prepare_schema.sql
+            warehouse_id: ${var.warehouse_id}
+  job_runs:
+    prepare_schema:
+      job_id: ${resources.jobs.bootstrap.id}
+  volumes:
+    landing:
+      catalog_name: ${var.catalog_name}
+      schema_name: ${var.schema_name}
+      name: landing
+      volume_type: MANAGED
+
+targets:
+  unordered: {}
+  ordered:
+    default: true
+    resources:
+      volumes:
+        landing:
+          lifecycle:
+            depends_on:
+              - resource: job_runs.prepare_schema
