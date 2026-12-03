@@ -1,0 +1,23 @@
+bundle:
+  name: dab_lifecycle_warehouse_consumer
+  engine: direct
+
+variables:
+  warehouse_id:
+    lookup:
+      warehouse: dab_lookup_${workspace.current_user.short_name}_${bundle.target}
+
+resources:
+  jobs:
+    report:
+      name: ${bundle.name}_${bundle.target}_report
+      tasks:
+        - task_key: select_one
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ./report.sql
+
+targets:
+  dev:
+    default: true

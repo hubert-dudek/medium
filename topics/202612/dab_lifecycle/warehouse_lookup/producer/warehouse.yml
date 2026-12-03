@@ -1,0 +1,14 @@
+resources:
+  sql_warehouses:
+    reporting:
+      name: dab_lookup_${workspace.current_user.short_name}_${bundle.target}
+      cluster_size: 2X-Small
+      warehouse_type: PRO
+      enable_serverless_compute: true
+      min_num_clusters: 1
+      max_num_clusters: 1
+      auto_stop_mins: 1
+      channel:
+        name: CHANNEL_NAME_CURRENT
+      lifecycle:
+        started: false

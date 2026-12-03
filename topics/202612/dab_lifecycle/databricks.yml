@@ -6,7 +6,9 @@ bundle:
 sync:
   exclude:
     - control/**
+    - lakebase/**
     - protection/**
+    - warehouse_lookup/**
 
 variables:
   catalog_name:

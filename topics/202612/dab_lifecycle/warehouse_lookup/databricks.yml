@@ -1,0 +1,41 @@
+bundle:
+  name: dab_lifecycle_warehouse_timing
+  engine: direct
+
+include:
+  - producer/warehouse.yml
+
+variables:
+  warehouse_id:
+    description: Workspace warehouse ID for the lookup target
+    default: ''
+
+resources:
+  jobs:
+    report:
+      name: ${bundle.name}_${bundle.target}_report
+      tasks:
+        - task_key: select_one
+          sql_task:
+            warehouse_id: ${resources.sql_warehouses.reporting.id}
+            file:
+              path: ./consumer/report.sql
+
+targets:
+  direct:
+    default: true
+  lookup:
+    variables:
+      warehouse_id:
+        lookup:
+          warehouse: dab_lookup_${workspace.current_user.short_name}_${bundle.target}
+    resources:
+      jobs:
+        report:
+          lifecycle:
+            depends_on:
+              - resource: sql_warehouses.reporting
+          tasks:
+            - task_key: select_one
+              sql_task:
+                warehouse_id: ${var.warehouse_id}

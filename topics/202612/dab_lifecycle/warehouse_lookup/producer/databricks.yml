@@ -1,0 +1,10 @@
+bundle:
+  name: dab_lifecycle_warehouse_producer
+  engine: direct
+
+include:
+  - warehouse.yml
+
+targets:
+  dev:
+    default: true
