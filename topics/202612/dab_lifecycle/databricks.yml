@@ -21,7 +21,7 @@ variables:
   job_c_lookup_id:
     default: ''
   smoke_schema:
-    default: ${var.catalog_name}.${var.prefix}
+    default: ${resources.schemas.analytics.full_name}
   release_label:
     default: baseline
 
@@ -41,14 +41,12 @@ resources:
       auto_stop_mins: 1
       lifecycle:
         started: false
-        depends_on:
-          - resource: schemas.analytics
   jobs:
     job_a:
       name: ${var.prefix}_a
       parameters:
         - name: target_schema
-          default: ${var.catalog_name}.${var.prefix}
+          default: ${resources.schemas.analytics.full_name}
       tasks:
         - task_key: inspect_schema
           sql_task:
@@ -74,7 +72,7 @@ resources:
       name: ${var.prefix}_c
       parameters:
         - name: target_schema
-          default: ${var.catalog_name}.${var.prefix}
+          default: ${resources.schemas.analytics.full_name}
       tasks:
         - task_key: schema_report
           sql_task:
