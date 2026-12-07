@@ -1,0 +1,25 @@
+targets:
+  demo:
+    resources:
+      jobs:
+        taxi_completion_receipt:
+          name: "05 · Lakeflow Jobs · Upstream completion receipt"
+          description: Shows the actual triggering NYC taxi workflow run and termination code. The success trigger starts paused.
+          max_concurrent_runs: 1
+          trigger:
+            pause_status: PAUSED
+            job_completion:
+              if_status: SUCCESS
+              jobs:
+                - workspace_id: ${var.workspace_id}
+                  job_id: ${resources.jobs.taxi_trip_readiness.id}
+          parameters:
+            - name: upstream_completions
+              default: "{{job.trigger.job_completion.completed_jobs}}"
+          tasks:
+            - task_key: show_completion_receipt
+              sql_task:
+                warehouse_id: ${var.warehouse_id}
+                file:
+                  path: ../src/lakeflow_completion_receipt.sql
+                  source: WORKSPACE

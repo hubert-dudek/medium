@@ -1,0 +1,34 @@
+bundle:
+  name: databricks_news_2026_native_examples
+  engine: direct
+
+include:
+  - resources/lakeflow.yml
+  - resources/lakeflow-completion.preview.yml
+  - resources/powerbi.yml
+
+variables:
+  warehouse_id:
+    description: SQL warehouse for the Lakeflow Jobs and dashboard datasets
+  workspace_id:
+    description: Numeric workspace ID for the upstream job completion trigger in the demo target
+    default: ""
+  examples_root:
+    description: Workspace folder that owns the bundle deployment
+    default: /Workspace/Users/${workspace.current_user.userName}/databricks-2026-native-examples
+  catalog:
+    description: Catalog containing the Power BI DirectQuery source views
+    default: main
+  schema:
+    description: Schema containing the Power BI DirectQuery source views
+    default: powerbi_directquery_demo
+
+workspace:
+  root_path: ${var.examples_root}
+
+targets:
+  demo:
+    default: true
+  basic:
+    workspace:
+      root_path: ${var.examples_root}/basic

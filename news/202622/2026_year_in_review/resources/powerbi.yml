@@ -1,0 +1,15 @@
+# The bundle's dashboard resource publishes on deployment. Only the explicit
+# publishing target uses it. For an internal draft, use Lakeview Create without Publish.
+targets:
+  publish_dashboard:
+    workspace:
+      root_path: ${var.examples_root}/publish-dashboard
+    resources:
+      dashboards:
+        powerbi_sales_overview:
+          display_name: Sales overview - Power BI template
+          file_path: ../src/powerbi/sales_overview.lvdash.json
+          dataset_catalog: ${var.catalog}
+          dataset_schema: ${var.schema}
+          warehouse_id: ${var.warehouse_id}
+          embed_credentials: false

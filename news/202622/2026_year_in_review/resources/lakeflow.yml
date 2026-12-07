@@ -1,0 +1,46 @@
+resources:
+  jobs:
+    taxi_trip_readiness:
+      name: "05 · Lakeflow Jobs · NYC taxi trip readiness"
+      description: Finds the latest service date with enough eligible trips and passes it to the pickup ZIP report.
+      max_concurrent_runs: 1
+      parameters:
+        - name: minimum_trips
+          default: "1"
+      tasks:
+        - task_key: select_service_date
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/lakeflow_select_service_date.sql
+              source: WORKSPACE
+        - task_key: sufficient_trips
+          depends_on:
+            - task_key: select_service_date
+          condition_task:
+            left: "{{tasks.select_service_date.output.first_row.trip_count}}"
+            op: GREATER_THAN
+            right: "0"
+        - task_key: run_pickup_report
+          depends_on:
+            - task_key: sufficient_trips
+              outcome: "true"
+          run_job_task:
+            job_id: ${resources.jobs.taxi_pickup_report.id}
+            job_parameters:
+              report_day: "{{tasks.select_service_date.output.first_row.service_date}}"
+
+    taxi_pickup_report:
+      name: "05 · Lakeflow Jobs · NYC taxi fares by pickup ZIP"
+      description: Ranks pickup ZIP codes by recorded fare for the selected service date in samples.nyctaxi.trips.
+      max_concurrent_runs: 1
+      parameters:
+        - name: report_day
+          default: latest
+      tasks:
+        - task_key: fares_by_pickup_zip
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/lakeflow_pickup_zip_report.sql
+              source: WORKSPACE
